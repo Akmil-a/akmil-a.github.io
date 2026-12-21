@@ -1,5 +1,7 @@
 """Generate an MP3 for every sentence with the Piper 'Kareem' voice.
 Usage: python gen_audio.py clozes.json OUT_DIR [worker_index worker_count] [limit]
+If tools/audio_text.json exists (vowelled text from vowel_for_audio.py), the voice reads that instead
+of the plain sentence: Kareem was trained on vowelled Arabic and guesses vowels badly without them.
 Files go to OUT_DIR/<last two digits of id>/<id>.mp3; existing files are skipped, so it can resume.
 """
 import json, os, sys, time
@@ -11,7 +13,10 @@ wi, wn = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, 1)
 limit = int(sys.argv[5]) if len(sys.argv) > 5 else None
 items = json.load(open(src, encoding='utf-8'))[:limit]
 items = items[wi::wn]
-voice = PiperVoice.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'piper/ar_JO-kareem-medium.onnx'))
+here = os.path.dirname(os.path.abspath(__file__))
+vowelled = os.path.join(here, 'audio_text.json')
+spoken = json.load(open(vowelled, encoding='utf-8')) if os.path.exists(vowelled) else {}
+voice = PiperVoice.load(os.path.join(here, 'piper/ar_JO-kareem-medium.onnx'))
 cfg = SynthesisConfig(noise_scale=0.5, noise_w_scale=0.333)  # the model card's recommended settings
 sr = voice.config.sample_rate
 t0, done = time.time(), 0
@@ -19,7 +24,7 @@ for it in items:
     path = os.path.join(out, it['i'][-2:].zfill(2), it['i'] + '.mp3')
     if os.path.exists(path):
         continue
-    text = it['b'] + it['a'] + it['x']
+    text = spoken.get(it['i']) or (it['b'] + it['a'] + it['x'])
     audio = np.concatenate([c.audio_float_array for c in voice.synthesize(text, syn_config=cfg)])
     pad = np.zeros(int(sr * 0.15), dtype=np.float32)  # a little silence so phones don't clip the first word
     pcm = (np.clip(np.concatenate([pad, audio, pad]), -1, 1) * 32767).astype(np.int16)

@@ -25,6 +25,7 @@ brings words back after 1, 10, 30 and 180 days.
 | `fonts/` | Noto Naskh Arabic, Inter and Reem Kufi (SIL Open Font License), served locally so they work offline |
 | `audio/` | One MP3 per sentence, `audio/<last two digits of id>/<id>.mp3` |
 | `tools/build_clozes.py` | Builds the exercises from Tatoeba downloads |
+| `tools/vowel_for_audio.py` | Adds vowel marks to the text Kareem reads (`tools/audio_text.json`) |
 | `tools/gen_audio.py` | Generates the sentence audio with Piper |
 
 ## Running it locally
@@ -46,7 +47,11 @@ otherwise installed copies keep showing the old version.
    and the Arabic–English links `ara-eng_links.tsv`.
 2. Run `python3 tools/build_clozes.py ara_sentences.tsv eng_sentences.tsv ara-eng_links.tsv`
 3. Copy the generated `app_clozes.json` over `clozes.json`, then bump `VERSION` in `sw.js`.
-4. Generate audio for new sentences (existing files are skipped):
+4. Kareem reads vowelled text (the screen stays unvowelled). Add vowel marks for the audio:
+   `pip install camel-tools` (plus `camel_data -i disambig-bert-unfactored-msa`), then
+   `python3 tools/vowel_for_audio.py clozes.json tools/audio_text.json`. It uses CAMeL Tools'
+   diacritizer plus hand-checked fixes for common words it gets wrong.
+5. Generate audio for new sentences (existing files are skipped; delete `audio/` to redo all):
    `pip install piper-tts lameenc`, download `ar_JO-kareem-medium.onnx` and its `.onnx.json`
    from https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/kareem/medium into
    `tools/piper/`, then run `python3 tools/gen_audio.py clozes.json audio`.
