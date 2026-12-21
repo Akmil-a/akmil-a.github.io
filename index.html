@@ -284,7 +284,7 @@ function answer(w, btn) {
   $('fb').textContent = ok ? (p.m === 4 ? 'Correct · mastered' : `Correct · back in ${STEPS[p.m]} day${STEPS[p.m] > 1 ? 's' : ''}`)
                            : 'Not quite · it comes back this session';
   if (!ok && !round.slice(pos + 1).includes(cur)) round.push(cur);
-  const canSpeak = arVoices.length > 0;
+  const canSpeak = HAS_TTS;
   $('say').hidden = $('slow').hidden = !canSpeak;
   if (NATIVE.has(cur.i)) { $('native').href = 'https://tatoeba.org/en/sentences/show/' + encodeURIComponent(cur.i); $('native').hidden = false }
   if (canSpeak && $('autoplay').checked) speak(1);
@@ -333,26 +333,37 @@ $('hint').onclick = () => {
     if (wrong.length > 1) { wrong[0].disabled = true; wrong[0].style.opacity = .35 }
   }
 };
-/* ---------- audio: a device Arabic voice, or the Claude voice ---------- */
+/* ---------- audio: the device's text-to-speech in Arabic ---------- */
+const HAS_TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const HELP = 'To hear sentences, your device needs an Arabic voice. Android: Settings › search “Text-to-speech” › Preferred engine: Speech Services by Google › ⚙ › Install voice data › Arabic. iPhone: Settings › Accessibility › Spoken Content › Voices › Arabic. Windows: Settings › Time & language › Speech › Add voices › Arabic. Mac: System Settings › Accessibility › Spoken Content › System voice › Manage voices › Arabic. Then reload this page.';
+function audioHelp(msg) { $('voiceNote').textContent = (msg ? msg + ' ' : '') + HELP; $('voiceNote').hidden = false }
 function speak(rate) {
-  if (!cur) return;
+  if (!cur || !HAS_TTS) return;
   const text = cur.b + cur.a + cur.x, pick = $('voice').value;
-  try { speechSynthesis.cancel() } catch (e) {}
   const v = arVoices.find(x => x.voiceURI === pick) || arVoices[0];
-  if (!v) return;
-  try { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u) } catch (e) {}
+  try {
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    // with no Arabic voice listed (common on Android), ask for Arabic by language: the phone's engine often still has it
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'ar-SA'; u.rate = rate;
+    let started = false;
+    u.onstart = () => { started = true; $('voiceNote').hidden = true };
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') audioHelp('The sentence couldn’t be played.') };
+    setTimeout(() => { if (!started && !arVoices.length) audioHelp('No sound? Your device may not have an Arabic voice yet.') }, 2500);
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+  } catch (e) { audioHelp('The sentence couldn’t be played.') }
 }
 function fillVoices() {
   try { arVoices = speechSynthesis.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang)) } catch (e) { arVoices = [] }
-  const opts = arVoices.map(v => [v.voiceURI, `${v.name} (${v.lang})`]);
   const sel = $('voice'), want = audioPref.voice;
   sel.textContent = '';
-  for (const [val, label] of opts) { const o = document.createElement('option'); o.value = val; o.textContent = label; sel.append(o) }
-  if (opts.some(o => o[0] === want)) sel.value = want;
-  sel.hidden = !opts.length;
-  $('voiceNote').hidden = opts.length > 0;
-  $('voiceNote').textContent = 'No Arabic voice found on this device, so sentences can\'t be read aloud yet. Add one in your system settings: Windows: Settings › Time & language › Speech. Mac or iPhone: Accessibility › Spoken Content › Voices › Arabic. Android: Settings › Text-to-speech › install Arabic. Then reload this page.';
-  if (cur && answered) $('say').hidden = $('slow').hidden = !opts.length;
+  for (const v of arVoices) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`; sel.append(o) }
+  if (arVoices.some(v => v.voiceURI === want)) sel.value = want;
+  sel.hidden = arVoices.length < 2;
+  if (!HAS_TTS) audioHelp('This browser can’t read text aloud.');
+  if (cur && answered) $('say').hidden = $('slow').hidden = !HAS_TTS;
 }
 $('say').onclick = () => speak(1);
 $('slow').onclick = () => speak(0.7);
