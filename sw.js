@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const FILES = [
   './',
   'index.html',
@@ -41,6 +41,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // sentence audio is streamed by the browser (range requests), so leave it to the normal HTTP cache
+  if (new URL(req.url).pathname.includes('/audio/')) return;
   if (req.mode === 'navigate') {
     // the page itself: try the network first so updates show up, fall back to the saved copy offline
     e.respondWith(fetch(req).then(res => {

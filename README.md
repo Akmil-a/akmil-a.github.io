@@ -6,10 +6,11 @@ Learn Arabic vocabulary in context. Each card shows a real Arabic sentence with 
 missing and its English translation; you pick or type the missing word. Spaced repetition
 brings words back after 1, 10, 30 and 180 days.
 
-- 40,645 sentences in 10 levels (level 1 = most common words)
+- 40,610 sentences in 10 levels (level 1 = most common words)
 - Multiple choice or typing, with an on-screen Arabic keyboard
 - Answers are accepted without harakat and with أ/إ/آ → ا, ى → ي, ة → ه treated alike
-- Audio through the device's Arabic text-to-speech voice
+- A natural male voice (Piper “Kareem”) reads every sentence, at an adjustable speed;
+  the device's own Arabic voice is the backup
 - Installable on phones and computers, and works offline
 - Progress is stored on the device; Back up / Restore moves it between devices
 
@@ -22,7 +23,9 @@ brings words back after 1, 10, 30 and 180 days.
 | `sw.js` | Service worker: offline support |
 | `manifest.webmanifest`, `icons/` | Lets phones install it as an app |
 | `fonts/` | Noto Naskh Arabic, Inter and Reem Kufi (SIL Open Font License), served locally so they work offline |
+| `audio/` | One MP3 per sentence, `audio/<last two digits of id>/<id>.mp3` |
 | `tools/build_clozes.py` | Builds the exercises from Tatoeba downloads |
+| `tools/gen_audio.py` | Generates the sentence audio with Piper |
 
 ## Running it locally
 
@@ -43,9 +46,16 @@ otherwise installed copies keep showing the old version.
    and the Arabic–English links `ara-eng_links.tsv`.
 2. Run `python3 tools/build_clozes.py ara_sentences.tsv eng_sentences.tsv ara-eng_links.tsv`
 3. Copy the generated `app_clozes.json` over `clozes.json`, then bump `VERSION` in `sw.js`.
+4. Generate audio for new sentences (existing files are skipped):
+   `pip install piper-tts lameenc`, download `ar_JO-kareem-medium.onnx` and its `.onnx.json`
+   from https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/kareem/medium into
+   `tools/piper/`, then run `python3 tools/gen_audio.py clozes.json audio`.
 
 ## Credits
 
 Sentences and translations: [Tatoeba](https://tatoeba.org), licensed
 [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
 Fonts: Google Fonts, SIL Open Font License 1.1.
+Voice: [Piper](https://github.com/OHF-Voice/piper1-gpl) “Kareem” (ar_JO, medium), trained on
+https://github.com/AliMokhammad/arabicttstrain. That dataset doesn't state a license, so ask its author for
+permission before using the audio commercially or at scale.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akmil: learn Arabic one sentence at a time</title>
-<meta name="description" content="Akmil: learn Arabic words in context: fill the missing word in 40,000 real sentences, with spaced repetition, ten levels and audio.">
+<meta name="description" content="Akmil: learn Arabic words in context: fill the missing word in 40,000 real sentences, with spaced repetition, ten levels and a natural male voice.">
 <meta name="theme-color" content="#143f9e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -187,7 +187,7 @@ h2{font:600 22px/1.2 Inter,sans-serif;margin:0}
         <label class="btn alt" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="restore" accept="application/json,.json" hidden></label>
       </div>
       <p class="note" id="backupMsg" role="status"></p>
-      <p class="note">Sentences from <a href="https://tatoeba.org" style="color:inherit">Tatoeba</a>, CC BY 2.0 FR. Keys: 1–4 to choose, Enter for next, L to listen again.</p>
+      <p class="note">Sentences from <a href="https://tatoeba.org" style="color:inherit">Tatoeba</a>, CC BY 2.0 FR. Voice: Piper “Kareem” (ar_JO). Keys: 1–4 to choose, Enter for next, L to listen again.</p>
     </section>
   </div>
 </main>
@@ -199,7 +199,7 @@ const DAY = 864e5, STEPS = [0, 1, 10, 30, 180]; // days until next review at eac
 const ROUND = 10, KEY = 'arcloze.v1';
 let items = [], byId = new Map(), prog = {}, pts = 0, level = 1, mode = 'choice';
 let missed = new Set(), round = [], pos = 0, results = [], cur = null, answered = false, hinted = 0;
-let arVoices = [], audioPref = { auto: true, voice: '', speed: 0.75 };
+let arVoices = [], audioPref = { auto: true, voice: 'kareem', speed: 0.75 };
 const NATIVE = new Set(["617493","617501","617502","617503","617506","617510","618280","618284","618287","618294","618298","618304","618312","618314","618315","618317","618322","618325","618333","618346","618358","618363","618389","618390","618395","618407","618408","618411","618417","618421","618425","618428","618432","618433","618435","618441","618444","618446","618453","618454","618455","618459","618463","618530","618624","620123","623260","623262","624234","624235","624236","624237","624238","624857","625246","625248","628279","628290","628291","628659","628667","629656","631223","631239","632086","632241","632242","633590","633717","634579","635741","635744","635746","635847","635917","635918","642308","644607","644616","649976","650167","650171","650182","650186","652869","652901","658849","670475","671263","672273","672281","675015","676271","676276","740707","740728","740729","740731","740732","740733","740735","740737","794508","804634","804635","806587","809485","811027","811029","823697","823700","823707","823720","823721","823744","823751","823763","823861","823862","824078","824080","824081","824084","824086","824336","824338","824384","831652","831705","831857","832688","832701","832705","832715","832721","832722","832725","832726","833075","833353","833354","839971","841677","855861","874804","874808","874809","874811","1108625","1108633","1108640","1108648","1108653","1108666","1108673","1108696","1108699","1109412","1110628","1110630","1185813","1185814","1185815","1185819","1245433","1245455","1245457","1245458","1245461","1245462","1245469","1245472","1245475","1245477","1245479","1245481","1245490","1245500","1245502","1245504","1245506","1245510","1245512","1340121","1340124","1450256","1450258","1450260","1450265","1465061","1465085","1465086","1465087","1603188","1603189","2079852","2079854","2079855","2079856","2079857","2079860","2079861","2079862","2079867","2079870","2079873","2079877","2079880","2079890","2079893","2079895","2079896","2600259","2600261","2600263","2600267","2600269","2600270","2602626","2602632","2602636","2602639","2602674","2602677","2602681","2602682","2602690","2602693","2602728","2602729","2602741","2602750","2602784","2602787","2602791","2602792","2602833","2602839","2602846","2602853","2602862","2602863","2602864","2602867","2602868","2602869","2602870","2602881","2602884","2602887","2602888","2602889","2602901","2602902","2602903","2602905","2602906","2603061","2603064","2603067","2603068","2603107","2603109","2603110","2603111","2603112","2603120","2603131","2603142","2603228","2603304","2603316","2603321","2603355","2603363","2603364","2603380","2603437","2603440","2603457","2604793","2604794","2604796","2604802","2604806","2604807","2604810","2604811","2604830","2604856","2604857","2604858","2604870","2604874","2604888","2604901","2604920","2604943","2604946","2604962","2604963","2604980","2604981","2605006","2605010","2605015","2605032","2605058","2605072","2605815","2605820","2605941","2606015","2606018","2606019","2606031","2655343","2655344","2655353","2655378","5116588","5119187","5119192","11621293","11621299","11621300","11621303","11621454","11621458","11621462","11621467","11621468","11621474","11621475","11621476","11621477","11621484","11621490","11621498","11621501","11621503","11621505","11621506","11621509","11621513","11621657","11621668","11621674","11621676","11621677","11622547","11622691","11622697","11622709","11622710","11622711","11623922","11623938","11623952","11623954","11623956","11623977","11623990","11624130","11624138","11624149","11624151","11624152","11624160","11624161","11624171"]);
 
 const norm = w => (w || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -253,7 +253,7 @@ function dots() {
   $('dots').innerHTML = round.map((_, k) => `<i class="${k < results.length ? (results[k] ? 'ok' : 'bad') : k === pos ? 'cur' : ''}"></i>`).join('');
 }
 function show() {
-  cur = round[pos]; answered = false; hinted = 0;
+  cur = round[pos]; answered = false; hinted = 0; stopAudio();
   if (!cur) return finish();
   const p = prog[cur.i];
   $('where').textContent = `Level ${cur.l} · ${missed.has(cur.i) ? 'try again' : p ? 'review' : 'new word'} · ${pos + 1} of ${round.length}`;
@@ -294,7 +294,7 @@ function answer(w, btn) {
   // a missed word comes back once at the end of the round (only once, so a round always ends)
   if (!ok && !missed.has(cur.i)) round.push(cur);
   if (!ok) missed.add(cur.i);
-  const canSpeak = HAS_TTS;
+  const canSpeak = true;  // recorded audio for every sentence; the device voice is the backup
   $('say').hidden = $('slow').hidden = !canSpeak;
   if (NATIVE.has(cur.i)) { $('native').href = 'https://tatoeba.org/en/sentences/show/' + encodeURIComponent(cur.i); $('native').hidden = false }
   if (canSpeak && $('autoplay').checked) speak(speed());
@@ -352,9 +352,30 @@ const MALE = /\b(maged|naayf|hamed|shakir|bassel|taim|hamdan|fahed|ali|moaz|abdu
 const FEMALE = /\b(laila|layla|hoda|salma|zariyah|amany|amina|fatima|iman|mouna|noura|rana|reem|sana|aysha|hala|yasmin|zeina|mona|sara|female)\b/i;
 const isMale = v => MALE.test(v.name) && !/female/i.test(v.name);
 function currentVoice() {
-  return arVoices.find(x => x.voiceURI === $('voice').value) || arVoices.find(isMale) || arVoices[0] || null;
+  return arVoices.find(x => x.voiceURI === $('voice').value) || arVoices.find(isMale) || arVoices[0] || null;  // device voice used as backup
 }
+// Recorded audio (Piper "Kareem" voice), one MP3 per sentence: audio/<last two digits of id>/<id>.mp3
+const player = new Audio(); player.preload = 'auto';
+const audioUrl = id => `audio/${id.slice(-2).padStart(2, '0')}/${id}.mp3`;
+function stopAudio() { try { player.pause() } catch (e) {} try { if (HAS_TTS) speechSynthesis.cancel() } catch (e) {} }
 function speak(rate) {
+  if (!cur) return;
+  stopAudio();
+  if ($('voice').value === 'kareem' || !$('voice').value) {
+    let fell = false;  // the error event and the failed play() both report the same failure: speak only once
+    const fallback = () => { if (!fell && HAS_TTS) { fell = true; deviceSpeak(rate) } };
+    // set the source and call play() straight away, inside the tap, so phones allow it
+    player.onerror = fallback;
+    player.src = audioUrl(cur.i);
+    player.defaultPlaybackRate = player.playbackRate = rate;
+    player.preservesPitch = true;
+    const p = player.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') fallback() });
+    $('voiceNote').hidden = true;
+    return;
+  }
+  deviceSpeak(rate);
+}
+function deviceSpeak(rate) {
   if (!cur || !HAS_TTS) return;
   const text = cur.b + cur.a + cur.x, v = currentVoice();
   try {
@@ -379,14 +400,13 @@ function fillVoices() {
   arVoices.sort((a, b) => isMale(b) - isMale(a));
   const sel = $('voice'), want = audioPref.voice;
   sel.textContent = '';
+  { const o = document.createElement('option'); o.value = 'kareem'; o.textContent = 'Kareem · natural male voice'; sel.append(o) }
   for (const v of arVoices) {
     const o = document.createElement('option'); o.value = v.voiceURI;
     o.textContent = `${v.name} (${v.lang})${isMale(v) ? ' · male' : FEMALE.test(v.name) ? ' · female' : ''}`; sel.append(o);
   }
-  sel.value = arVoices.some(v => v.voiceURI === want) ? want : (currentVoice()?.voiceURI || '');
-  sel.hidden = arVoices.length < 2;
-  if (!HAS_TTS) audioHelp('This browser can’t read text aloud.');
-  if (cur && answered) $('say').hidden = $('slow').hidden = !HAS_TTS;
+  sel.value = arVoices.some(v => v.voiceURI === want) ? want : 'kareem';
+  sel.hidden = false;
 }
 $('say').onclick = () => speak(speed());
 $('slow').onclick = () => speak(Math.max(0.5, speed() - 0.25));
