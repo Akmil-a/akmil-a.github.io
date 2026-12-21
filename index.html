@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arabic cloze practice</title>
-<meta name="description" content="Learn Arabic words in context: fill the missing word in 40,000 real sentences, with spaced repetition, ten levels and audio.">
+<title>Akmil: learn Arabic one sentence at a time</title>
+<meta name="description" content="Akmil: learn Arabic words in context: fill the missing word in 40,000 real sentences, with spaced repetition, ten levels and audio.">
 <meta name="theme-color" content="#143f9e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Arabic cloze">
+<meta name="apple-mobile-web-app-title" content="Akmil">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
@@ -100,7 +100,7 @@ h2{font:600 22px/1.2 Inter,sans-serif;margin:0}
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>Arabic cloze <span>أكمل الجملة</span></h1>
+    <h1>Akmil <span>أكمِل الجملة</span></h1>
     <div class="stats">
       <div class="stat"><b id="sPts">0</b><small>points</small></div>
       <div class="stat"><b id="sDue">0</b><small>due for review</small></div>
@@ -404,9 +404,9 @@ async function load(hot) {
 
 /* ---------- backup & restore ---------- */
 $('backup').onclick = () => {
-  const blob = new Blob([JSON.stringify({ app: 'arabic-cloze', v: 1, saved: new Date().toISOString(), prog, pts, level, mode, audio: audioPref })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'akmil', v: 1, saved: new Date().toISOString(), prog, pts, level, mode, audio: audioPref })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  const d = new Date(); a.download = `arabic-cloze-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  const d = new Date(); a.download = `akmil-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   $('backupMsg').textContent = `Saved a backup of ${Object.keys(prog).length} word${Object.keys(prog).length === 1 ? '' : 's'}.`;
 };
@@ -414,13 +414,13 @@ $('restore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.app !== 'arabic-cloze' || typeof d.prog !== 'object') throw 0;
+    if (!['akmil', 'arabic-cloze'].includes(d.app) || typeof d.prog !== 'object') throw 0;
     // keep whichever copy of each word was reviewed most recently
     for (const [k, v] of Object.entries(d.prog)) if (!prog[k] || (v.t || 0) > (prog[k].t || 0)) prog[k] = v;
     pts = Math.max(pts, d.pts || 0);
     saveLocal(); stats(); drawLevels();
     $('backupMsg').textContent = `Restored. You now have ${Object.keys(prog).length} word${Object.keys(prog).length === 1 ? '' : 's'} in progress.`;
-  } catch (err) { $('backupMsg').textContent = 'That file is not an Arabic cloze backup.' }
+  } catch (err) { $('backupMsg').textContent = 'That file is not an Akmil backup.' }
 };
 
 /* ---------- install & offline ---------- */

@@ -1,6 +1,6 @@
 {
-  "name": "Arabic cloze practice",
-  "short_name": "Arabic cloze",
+  "name": "Akmil: learn Arabic one sentence at a time",
+  "short_name": "Akmil",
   "description": "Learn Arabic words in context: fill the missing word in real sentences, with spaced repetition and audio.",
   "lang": "en",
   "start_url": "./",

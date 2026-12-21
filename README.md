@@ -1,4 +1,6 @@
-# Arabic cloze practice
+# Akmil (أكمِل)
+
+*Learn Arabic one sentence at a time.* "Akmil" means "complete it!"
 
 Learn Arabic vocabulary in context. Each card shows a real Arabic sentence with one word
 missing and its English translation; you pick or type the missing word. Spaced repetition
