@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arabic cloze practice</title>
+<meta name="description" content="Learn Arabic words in context: fill the missing word in 40,000 real sentences, with spaced repetition, ten levels and audio.">
+<meta name="theme-color" content="#143f9e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arabic cloze">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1530);--ink:light-dark(#0d1a33,#eef2fb);--mute:light-dark(#56627a,#a8b3cc);
+--blue:#143f9e;--band:light-dark(#143f9e,#102a66);--card:light-dark(#ffffff,#13224a);--line:light-dark(#d9deea,#2a3b6b);
+--hot:#ff5a4e;--ok:#12a36b;--bad:#e5383b;--soft:light-dark(#eef2fb,#1a2c5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top,0px))}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.install{background:#fff;color:var(--blue)}
+.wrap{max-width:860px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:clamp(90px,12vw,130px)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font:600 clamp(30px,5vw,44px)/1.05 "Reem Kufi",Inter,sans-serif;margin:0}
+h1 span{font-family:"Noto Naskh Arabic",serif;font-weight:600;opacity:.75;margin-inline-start:10px}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat small{font-size:13px;opacity:.8}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;width:100%}
+select,button,input{font:inherit;font-size:16px}
+select,.seg button{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 12px}
+select option{color:#000}
+.seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.35)}
+.seg button{border:0;border-radius:0;background:transparent;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:600}
+main{margin-top:calc(-1 * clamp(80px,11vw,115px))}
+.card{background:var(--card);border-radius:18px;box-shadow:0 12px 40px rgba(10,25,70,.22);padding:clamp(20px,4vw,40px);border:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--hot)}
+.ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;text-align:center;font-size:clamp(28px,5.5vw,44px);line-height:1.9;margin:24px 0 6px;overflow-wrap:anywhere}
+.blank{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--hot);color:var(--hot);padding:0 .2em;line-height:1.3}
+.blank.ok{color:var(--ok);border-color:var(--ok)}.blank.bad{color:var(--bad);border-color:var(--bad)}
+.en{text-align:center;color:var(--mute);font-size:18px;margin:0 0 24px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choices button{min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 26px/1.3 "Noto Naskh Arabic",serif;direction:rtl;cursor:pointer;position:relative}
+.choices button:hover:not(:disabled){border-color:var(--blue)}
+.choices button small{position:absolute;inset-inline-start:10px;top:6px;font:12px Inter,sans-serif;color:var(--mute)}
+.choices button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.choices button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.type{display:flex;gap:10px}
+.type input{flex:1;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);padding:0 14px;direction:rtl;font:600 26px "Noto Naskh Arabic",serif}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.hot{background:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.kb{display:grid;gap:6px;margin-top:12px;direction:rtl}
+.kb div{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;max-width:46px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px "Noto Naskh Arabic",serif;cursor:pointer;padding:0}
+.kb button.w{max-width:120px;font:14px Inter,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:20px}
+.fb{font-weight:600;font-size:18px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.levels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-items:end;height:150px;margin-top:14px}
+.lv{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;border:0;background:none;padding:0;color:var(--ink)}
+.lv .bar{background:var(--soft);border-radius:6px 6px 0 0;flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border:1px solid var(--line)}
+.lv .bar i{display:block;background:var(--blue)}
+.lv .bar i.m{background:var(--hot)}
+.lv span{font-size:13px;text-align:center;margin-top:4px}
+.lv[aria-pressed=true] span{font-weight:700;color:var(--hot)}
+h2{font:600 22px/1.2 Inter,sans-serif;margin:0}
+.note{color:var(--mute);font-size:14px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px}
+.audio{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.audio select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 10px;max-width:100%}
+.tog{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--blue)}
+.audio a{color:var(--blue);font-weight:600}
+:root[data-theme=dark] .audio a{color:#9db8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .audio a{color:#9db8ff}}
+.load{text-align:center;padding:40px 0}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:14px auto 0;max-width:320px}
+.prog i{display:block;height:100%;width:0;background:var(--hot)}
+[hidden]{display:none!important}
+@media(max-width:520px){.choices{grid-template-columns:minmax(0,1fr)}.kb button{font-size:17px}.kb div{gap:3px}}
+@media(prefers-reduced-motion:no-preference){.choices button,.btn{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Arabic cloze <span>أكمل الجملة</span></h1>
+    <div class="stats">
+      <div class="stat"><b id="sPts">0</b><small>points</small></div>
+      <div class="stat"><b id="sDue">0</b><small>due for review</small></div>
+      <div class="stat"><b id="sSeen">0</b><small>words practised</small></div>
+    </div>
+    <div class="controls">
+      <select id="level" aria-label="Level"></select>
+      <button class="btn install" id="install" hidden>Install app</button>
+      <div class="seg" role="group" aria-label="Answer mode">
+        <button id="mChoice" aria-pressed="true">Multiple choice</button>
+        <button id="mType" aria-pressed="false">Type it</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+    <section class="card" id="card">
+      <div class="load" id="loading">
+        <div>Loading 40,000 sentences…</div>
+        <div class="prog"><i id="progBar"></i></div>
+        <div class="note" id="progTxt"></div>
+      </div>
+
+      <div id="play" hidden>
+        <div class="meta">
+          <span id="where"></span>
+          <span class="dots" id="dots"></span>
+        </div>
+        <div class="ar" id="sent" lang="ar"></div>
+        <p class="en" id="tr"></p>
+
+        <div class="choices" id="choices"></div>
+
+        <form class="type" id="typeForm" hidden>
+          <input id="ans" lang="ar" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing word">
+          <button class="btn" type="submit">Check</button>
+        </form>
+        <div class="kb" id="kb" hidden></div>
+
+        <div class="row">
+          <span class="fb" id="fb" aria-live="polite"></span>
+          <span style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn alt" id="hint">Hint</button>
+            <button class="btn alt" id="kbBtn" hidden>Keyboard</button>
+            <button class="btn alt" id="say" hidden>▶ Listen</button>
+            <button class="btn alt" id="slow" hidden>Slow</button>
+            <button class="btn hot" id="next" hidden>Next ↵</button>
+          </span>
+        </div>
+        <div class="audio">
+          <label class="tog"><input type="checkbox" id="autoplay" checked> Play the sentence after each answer</label>
+          <select id="voice" aria-label="Voice"></select>
+          <a id="native" hidden target="_blank" rel="noopener">Hear a native speaker on Tatoeba ↗</a>
+        </div>
+        <p class="note" id="voiceNote" hidden></p>
+      </div>
+
+      <div id="done" hidden style="text-align:center">
+        <h2 id="doneT"></h2>
+        <p class="note" id="doneS"></p>
+        <button class="btn hot" id="again">Next round</button>
+      </div>
+    </section>
+
+    <p class="note" id="iosHint" hidden style="margin-top:16px">To install on iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
+    <section style="margin-top:36px">
+      <h2>Your progress by level</h2>
+      <p class="note" style="margin:6px 0 0">Level 1 uses the most common words; level 10 the rarest. Tap a level to practise it.</p>
+      <div class="levels" id="levels"></div>
+      <div class="key"><span><i style="background:var(--blue)"></i>Mastered (reviewed 3+ times correctly)</span><span><i style="background:var(--hot)"></i>Learning</span></div>
+      <p class="note" id="saveNote" style="margin-top:18px">Your progress is saved on this device. To move it to another phone or computer, back it up here and restore it there.</p>
+      <div class="tools">
+        <button class="btn alt" id="backup">Back up progress</button>
+        <label class="btn alt" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="restore" accept="application/json,.json" hidden></label>
+      </div>
+      <p class="note" id="backupMsg" role="status"></p>
+      <p class="note">Sentences from <a href="https://tatoeba.org" style="color:inherit">Tatoeba</a>, CC BY 2.0 FR. Keys: 1–4 to choose, Enter for next, L to listen again.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DAY = 864e5, STEPS = [0, 1, 10, 30, 180]; // days until next review at each mastery step (4 = mastered)
+const ROUND = 10, KEY = 'arcloze.v1';
+let items = [], byId = new Map(), prog = {}, pts = 0, level = 1, mode = 'choice';
+let round = [], pos = 0, results = [], cur = null, answered = false, hinted = 0;
+let arVoices = [], audioPref = { auto: true, voice: '' };
+const NATIVE = new Set(["617493","617501","617502","617503","617506","617510","618280","618284","618287","618294","618298","618304","618312","618314","618315","618317","618322","618325","618333","618346","618358","618363","618389","618390","618395","618407","618408","618411","618417","618421","618425","618428","618432","618433","618435","618441","618444","618446","618453","618454","618455","618459","618463","618530","618624","620123","623260","623262","624234","624235","624236","624237","624238","624857","625246","625248","628279","628290","628291","628659","628667","629656","631223","631239","632086","632241","632242","633590","633717","634579","635741","635744","635746","635847","635917","635918","642308","644607","644616","649976","650167","650171","650182","650186","652869","652901","658849","670475","671263","672273","672281","675015","676271","676276","740707","740728","740729","740731","740732","740733","740735","740737","794508","804634","804635","806587","809485","811027","811029","823697","823700","823707","823720","823721","823744","823751","823763","823861","823862","824078","824080","824081","824084","824086","824336","824338","824384","831652","831705","831857","832688","832701","832705","832715","832721","832722","832725","832726","833075","833353","833354","839971","841677","855861","874804","874808","874809","874811","1108625","1108633","1108640","1108648","1108653","1108666","1108673","1108696","1108699","1109412","1110628","1110630","1185813","1185814","1185815","1185819","1245433","1245455","1245457","1245458","1245461","1245462","1245469","1245472","1245475","1245477","1245479","1245481","1245490","1245500","1245502","1245504","1245506","1245510","1245512","1340121","1340124","1450256","1450258","1450260","1450265","1465061","1465085","1465086","1465087","1603188","1603189","2079852","2079854","2079855","2079856","2079857","2079860","2079861","2079862","2079867","2079870","2079873","2079877","2079880","2079890","2079893","2079895","2079896","2600259","2600261","2600263","2600267","2600269","2600270","2602626","2602632","2602636","2602639","2602674","2602677","2602681","2602682","2602690","2602693","2602728","2602729","2602741","2602750","2602784","2602787","2602791","2602792","2602833","2602839","2602846","2602853","2602862","2602863","2602864","2602867","2602868","2602869","2602870","2602881","2602884","2602887","2602888","2602889","2602901","2602902","2602903","2602905","2602906","2603061","2603064","2603067","2603068","2603107","2603109","2603110","2603111","2603112","2603120","2603131","2603142","2603228","2603304","2603316","2603321","2603355","2603363","2603364","2603380","2603437","2603440","2603457","2604793","2604794","2604796","2604802","2604806","2604807","2604810","2604811","2604830","2604856","2604857","2604858","2604870","2604874","2604888","2604901","2604920","2604943","2604946","2604962","2604963","2604980","2604981","2605006","2605010","2605015","2605032","2605058","2605072","2605815","2605820","2605941","2606015","2606018","2606019","2606031","2655343","2655344","2655353","2655378","5116588","5119187","5119192","11621293","11621299","11621300","11621303","11621454","11621458","11621462","11621467","11621468","11621474","11621475","11621476","11621477","11621484","11621490","11621498","11621501","11621503","11621505","11621506","11621509","11621513","11621657","11621668","11621674","11621676","11621677","11622547","11622691","11622697","11622709","11622710","11622711","11623922","11623938","11623952","11623954","11623956","11623977","11623990","11624130","11624138","11624149","11624151","11624152","11624160","11624161","11624171"]);
+
+const norm = w => (w || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+  .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\u0621-\u064A]/g, '');
+
+/* ---------- storage: this device's localStorage ---------- */
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify({ prog, pts, level, mode, audio: audioPref })) } catch (e) {} }
+function loadLocal() {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); prog = s.prog || {}; pts = s.pts || 0; level = s.level || 1; mode = s.mode || 'choice'; if (s.audio) audioPref = { ...audioPref, ...s.audio } } catch (e) {}
+}
+/* ---------- spaced repetition ---------- */
+function grade(id, ok) {
+  const p = prog[id] || { m: 0, d: 0, n: 0, c: 0 };
+  p.n++; p.t = Date.now();
+  if (ok) { p.c++; p.m = Math.min(p.m + 1, 4) } else p.m = 0;
+  p.d = Date.now() + (ok ? STEPS[p.m] * DAY : 0);
+  prog[id] = p;
+}
+function buildRound() {
+  const now = Date.now();
+  const due = items.filter(it => prog[it.i] && prog[it.i].d <= now)
+    .sort((a, b) => prog[a.i].d - prog[b.i].d);
+  const dueHere = due.filter(it => it.l === level), dueElse = due.filter(it => it.l !== level);
+  const fresh = items.filter(it => it.l === level && !prog[it.i]);
+  for (let i = fresh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fresh[i], fresh[j]] = [fresh[j], fresh[i]] }
+  // up to 4 reviews per round, the rest new words from the chosen level
+  const rev = dueHere.concat(dueElse).slice(0, 4);
+  round = rev.concat(fresh.slice(0, ROUND - rev.length));
+  if (round.length < ROUND) round = round.concat(due.slice(4, 4 + ROUND - round.length));
+  for (let i = round.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [round[i], round[j]] = [round[j], round[i]] }
+  pos = 0; results = [];
+}
+
+/* ---------- rendering ---------- */
+function stats() {
+  const now = Date.now(), vals = Object.values(prog);
+  $('sPts').textContent = pts.toLocaleString();
+  $('sDue').textContent = vals.filter(p => p.d <= now).length.toLocaleString();
+  $('sSeen').textContent = vals.length.toLocaleString();
+}
+function drawLevels() {
+  const tot = Array(11).fill(0), mas = Array(11).fill(0), lrn = Array(11).fill(0);
+  for (const it of items) { tot[it.l]++; const p = prog[it.i]; if (p) (p.m >= 3 ? mas : lrn)[it.l]++ }
+  $('levels').innerHTML = Array.from({ length: 10 }, (_, k) => {
+    const l = k + 1, t = tot[l] || 1, a = mas[l] / t * 100, b = lrn[l] / t * 100;
+    return `<button class="lv" data-l="${l}" aria-pressed="${l === level}" title="Level ${l}: ${mas[l]} mastered, ${lrn[l]} learning of ${tot[l]}">
+      <div class="bar"><i class="m" style="height:${Math.max(b, 0)}%"></i><i style="height:${a}%"></i></div><span>${l}</span></button>`;
+  }).join('');
+}
+function dots() {
+  $('dots').innerHTML = round.map((_, k) => `<i class="${k < results.length ? (results[k] ? 'ok' : 'bad') : k === pos ? 'cur' : ''}"></i>`).join('');
+}
+function show() {
+  cur = round[pos]; answered = false; hinted = 0;
+  if (!cur) return finish();
+  const p = prog[cur.i];
+  $('where').textContent = `Level ${cur.l} · ${p ? 'review' : 'new word'} · ${pos + 1} of ${round.length}`;
+  const s = $('sent'); s.textContent = '';
+  const blank = document.createElement('span'); blank.className = 'blank'; blank.id = 'blank'; blank.textContent = '\u00a0';
+  s.append(cur.b, blank, cur.x);
+  $('tr').textContent = cur.t;
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  $('next').hidden = true; $('say').hidden = $('slow').hidden = true; $('native').hidden = true; $('hint').hidden = false;
+  const ch = $('choices'); ch.textContent = '';
+  ch.hidden = mode !== 'choice'; $('typeForm').hidden = mode !== 'type';
+  $('kbBtn').hidden = mode !== 'type'; if (mode !== 'type') $('kb').hidden = true;
+  if (mode === 'choice') {
+    cur.c.forEach((w, k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.w = w;
+      const n = document.createElement('small'); n.textContent = k + 1; b.append(n, w);
+      b.onclick = () => answer(w, b); ch.append(b);
+    });
+  } else { $('ans').value = ''; $('ans').disabled = false; $('ans').focus({ preventScroll: true }) }
+  dots(); snap();
+}
+function answer(w, btn) {
+  if (answered) return; answered = true;
+  const ok = norm(w) === norm(cur.a) && norm(w) !== '';
+  const firstTime = !prog[cur.i];
+  grade(cur.i, ok);
+  if (ok) pts += (mode === 'type' ? 8 : 4) + Math.ceil(cur.l / 2) - (hinted ? 2 : 0) + (firstTime ? 0 : 2);
+  results.push(ok);
+  const blank = $('blank'); blank.textContent = cur.a; blank.className = 'blank ' + (ok ? 'ok' : 'bad');
+  if (mode === 'choice') for (const b of $('choices').children) {
+    b.disabled = true;
+    if (norm(b.dataset.w) === norm(cur.a)) b.classList.add('ok'); else if (b === btn) b.classList.add('bad');
+  } else $('ans').disabled = true;
+  const p = prog[cur.i];
+  $('fb').className = 'fb ' + (ok ? 'ok' : 'bad');
+  $('fb').textContent = ok ? (p.m === 4 ? 'Correct · mastered' : `Correct · back in ${STEPS[p.m]} day${STEPS[p.m] > 1 ? 's' : ''}`)
+                           : 'Not quite · it comes back this session';
+  if (!ok && !round.slice(pos + 1).includes(cur)) round.push(cur);
+  const canSpeak = arVoices.length > 0;
+  $('say').hidden = $('slow').hidden = !canSpeak;
+  if (NATIVE.has(cur.i)) { $('native').href = 'https://tatoeba.org/en/sentences/show/' + encodeURIComponent(cur.i); $('native').hidden = false }
+  if (canSpeak && $('autoplay').checked) speak(1);
+  $('hint').hidden = true; $('next').hidden = false; $('next').focus({ preventScroll: true });
+  stats(); drawLevels(); dots(); saveLocal();
+}
+function finish() {
+  $('play').hidden = true; $('done').hidden = false;
+  const right = results.filter(Boolean).length;
+  $('doneT').textContent = `Round done: ${right} of ${results.length} right`;
+  $('doneS').textContent = `You have ${pts.toLocaleString()} points. Words you missed will come back first next time.`;
+  $('again').focus({ preventScroll: true }); snap();
+}
+function start() {
+  buildRound();
+  $('done').hidden = true; $('play').hidden = false;
+  if (!round.length) { $('play').hidden = true; $('done').hidden = false; $('doneT').textContent = 'Nothing left on this level'; $('doneS').textContent = 'Every sentence here is mastered and not yet due. Pick another level.'; return }
+  show();
+}
+function setMode(m) {
+  mode = m; $('mChoice').setAttribute('aria-pressed', m === 'choice'); $('mType').setAttribute('aria-pressed', m === 'type');
+  saveLocal(); if (cur && !answered) show();
+}
+function setLevel(l) { level = +l; $('level').value = level; saveLocal(); drawLevels(); start() }
+
+/* ---------- on-screen keyboard ---------- */
+const ROWS = ['ض ص ث ق ف غ ع ه خ ح ج د', 'ش س ي ب ل ا ت ن م ك ط', 'ذ ئ ء ؤ ر ى ة و ز ظ', 'أ إ آ'];
+$('kb').innerHTML = ROWS.map((r, k) => '<div>' + r.split(' ').map(c => `<button type="button" data-c="${c}">${c}</button>`).join('')
+  + (k === 3 ? '<button type="button" class="w" data-c="⌫">⌫ delete</button>' : '') + '</div>').join('');
+$('kb').addEventListener('click', e => {
+  const c = e.target.closest('button')?.dataset.c; if (!c || answered) return;
+  const a = $('ans'); a.value = c === '⌫' ? a.value.slice(0, -1) : a.value + c;
+});
+$('kbBtn').onclick = () => { $('kb').hidden = !$('kb').hidden };
+
+/* ---------- events ---------- */
+$('typeForm').addEventListener('submit', e => { e.preventDefault(); if (!answered && $('ans').value.trim()) answer($('ans').value.trim()) });
+$('next').onclick = () => { $('next').hidden = true; if (pos < round.length) pos++; $('play').hidden = false; show() };
+$('again').onclick = start;
+$('hint').onclick = () => {
+  if (answered) return; hinted++;
+  const a = cur.a.replace(/[\u064B-\u0652]/g, '');
+  $('blank').textContent = a.slice(0, hinted) + '…';
+  if (mode === 'choice' && hinted === 1) {
+    const wrong = [...$('choices').children].filter(b => norm(b.dataset.w) !== norm(cur.a) && !b.disabled);
+    if (wrong.length > 1) { wrong[0].disabled = true; wrong[0].style.opacity = .35 }
+  }
+};
+/* ---------- audio: a device Arabic voice, or the Claude voice ---------- */
+function speak(rate) {
+  if (!cur) return;
+  const text = cur.b + cur.a + cur.x, pick = $('voice').value;
+  try { speechSynthesis.cancel() } catch (e) {}
+  const v = arVoices.find(x => x.voiceURI === pick) || arVoices[0];
+  if (!v) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u) } catch (e) {}
+}
+function fillVoices() {
+  try { arVoices = speechSynthesis.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang)) } catch (e) { arVoices = [] }
+  const opts = arVoices.map(v => [v.voiceURI, `${v.name} (${v.lang})`]);
+  const sel = $('voice'), want = audioPref.voice;
+  sel.textContent = '';
+  for (const [val, label] of opts) { const o = document.createElement('option'); o.value = val; o.textContent = label; sel.append(o) }
+  if (opts.some(o => o[0] === want)) sel.value = want;
+  sel.hidden = !opts.length;
+  $('voiceNote').hidden = opts.length > 0;
+  $('voiceNote').textContent = 'No Arabic voice found on this device, so sentences can\'t be read aloud yet. Add one in your system settings: Windows: Settings › Time & language › Speech. Mac or iPhone: Accessibility › Spoken Content › Voices › Arabic. Android: Settings › Text-to-speech › install Arabic. Then reload this page.';
+  if (cur && answered) $('say').hidden = $('slow').hidden = !opts.length;
+}
+$('say').onclick = () => speak(1);
+$('slow').onclick = () => speak(0.7);
+$('autoplay').onchange = e => { audioPref.auto = e.target.checked; saveLocal() };
+$('voice').onchange = e => { audioPref.voice = e.target.value; saveLocal() };
+try { speechSynthesis.addEventListener('voiceschanged', fillVoices) } catch (e) {}
+$('mChoice').onclick = () => setMode('choice');
+$('mType').onclick = () => setMode('type');
+$('level').onchange = e => setLevel(e.target.value);
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b) setLevel(b.dataset.l) });
+document.addEventListener('keydown', e => {
+  if ($('play').hidden) { if (e.key === 'Enter' && !$('done').hidden && document.activeElement?.id !== 'again') start(); return }
+  if (answered && e.key === 'Enter' && document.activeElement?.id !== 'next') { e.preventDefault(); $('next').click(); return }
+  if (answered && /^[lL]$/.test(e.key) && !e.ctrlKey && !e.metaKey) { speak(1); return }
+  if (!answered && mode === 'choice' && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+    const b = $('choices').children[+e.key - 1]; if (b && !b.disabled) b.click();
+  }
+});
+
+/* ---------- keep the current round across page updates ---------- */
+function snap() {}
+
+/* ---------- load data ---------- */
+async function load(hot) {
+  loadLocal();
+  $('autoplay').checked = audioPref.auto; fillVoices();
+  $('level').innerHTML = Array.from({ length: 10 }, (_, k) => `<option value="${k + 1}">Level ${k + 1}${k === 0 ? ' · most common words' : k === 9 ? ' · rarest words' : ''}</option>`).join('');
+  $('level').value = level; setMode(mode);
+  try {
+    const res = await fetch('clozes.json');
+    const reader = res.body.getReader(), parts = []; let got = 0; const est = 7.6e6;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); got += value.length;
+      $('progBar').style.width = Math.min(got / est * 100, 99) + '%';
+      $('progTxt').textContent = (got / 1e6).toFixed(1) + ' MB received';
+    }
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length }
+    items = JSON.parse(new TextDecoder().decode(buf));
+  } catch (e) { $('progTxt').textContent = 'Could not load the sentences. Reload the page to try again.'; return }
+  items.forEach(it => byId.set(it.i, it));
+  $('loading').hidden = true;
+  stats(); drawLevels();
+  if (hot && hot.ids && hot.ids.length && hot.ids.every(i => byId.has(i))) {
+    round = hot.ids.map(i => byId.get(i)); pos = hot.pos || 0; results = hot.results || [];
+    if (hot.done) finish(); else { $('play').hidden = false; show() }
+  } else start();
+}
+
+/* ---------- backup & restore ---------- */
+$('backup').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'arabic-cloze', v: 1, saved: new Date().toISOString(), prog, pts, level, mode, audio: audioPref })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const d = new Date(); a.download = `arabic-cloze-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('backupMsg').textContent = `Saved a backup of ${Object.keys(prog).length} word${Object.keys(prog).length === 1 ? '' : 's'}.`;
+};
+$('restore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'arabic-cloze' || typeof d.prog !== 'object') throw 0;
+    // keep whichever copy of each word was reviewed most recently
+    for (const [k, v] of Object.entries(d.prog)) if (!prog[k] || (v.t || 0) > (prog[k].t || 0)) prog[k] = v;
+    pts = Math.max(pts, d.pts || 0);
+    saveLocal(); stats(); drawLevels();
+    $('backupMsg').textContent = `Restored. You now have ${Object.keys(prog).length} word${Object.keys(prog).length === 1 ? '' : 's'} in progress.`;
+  } catch (err) { $('backupMsg').textContent = 'That file is not an Arabic cloze backup.' }
+};
+
+/* ---------- install & offline ---------- */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').hidden = false });
+$('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').hidden = true };
+addEventListener('appinstalled', () => { $('install').hidden = true });
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('iosHint').hidden = false;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+load({});
+}
+</script>
+</body>
+</html>
