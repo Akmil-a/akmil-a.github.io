@@ -400,7 +400,7 @@ function fillVoices() {
   arVoices.sort((a, b) => isMale(b) - isMale(a));
   const sel = $('voice'), want = audioPref.voice;
   sel.textContent = '';
-  { const o = document.createElement('option'); o.value = 'kareem'; o.textContent = 'Kareem · natural male voice'; sel.append(o) }
+  { const o = document.createElement('option'); o.value = 'kareem'; o.textContent = 'Kareem'; sel.append(o) }
   for (const v of arVoices) {
     const o = document.createElement('option'); o.value = v.voiceURI;
     o.textContent = `${v.name} (${v.lang})${isMale(v) ? ' · male' : FEMALE.test(v.name) ? ' · female' : ''}`; sel.append(o);
