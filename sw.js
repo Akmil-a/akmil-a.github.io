@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const FILES = [
   './',
   'index.html',
@@ -21,6 +21,10 @@ const FILES = [
   'fonts/ReemKufi-600-arabic.woff2',
   'fonts/ReemKufi-600-latin-ext.woff2',
   'fonts/ReemKufi-600-latin.woff2',
+  'fonts/Fraunces-normal-latin.woff2',
+  'fonts/Fraunces-normal-latin-ext.woff2',
+  'fonts/Fraunces-italic-latin.woff2',
+  'fonts/Fraunces-italic-latin-ext.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',
