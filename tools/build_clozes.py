@@ -50,8 +50,10 @@ def build(pairs):
         words = ARABIC_WORD.findall(ar)
         if not 3 <= len(words) <= 15:
             continue
+        if re.search('[A-Za-z]', ar):  # skip sentences with English text (emails, acronyms)
+            continue
         # blank the rarest word that appears at least twice (skip typos/names seen once)
-        candidates = [w for w in words if freq[normalize(w)] >= 2]
+        candidates = [w for w in words if freq[normalize(w)] >= 2 and len(DIACRITICS.sub('', w)) >= 2]
         if not candidates:
             continue
         target = max(candidates, key=lambda w: rank[normalize(w)])

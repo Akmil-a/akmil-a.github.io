@@ -148,12 +148,20 @@ h2{font:600 22px/1.2 Inter,sans-serif;margin:0}
             <button class="btn alt" id="hint">Hint</button>
             <button class="btn alt" id="kbBtn" hidden>Keyboard</button>
             <button class="btn alt" id="say" hidden>▶ Listen</button>
-            <button class="btn alt" id="slow" hidden>Slow</button>
+            <button class="btn alt" id="slow" hidden>Slower</button>
             <button class="btn hot" id="next" hidden>Next ↵</button>
           </span>
         </div>
         <div class="audio">
           <label class="tog"><input type="checkbox" id="autoplay" checked> Play the sentence after each answer</label>
+          <label class="tog">Speed
+            <select id="speed" aria-label="Speed">
+              <option value="0.6">Very slow</option>
+              <option value="0.75">Slow</option>
+              <option value="0.9">Natural</option>
+              <option value="1">Fast</option>
+            </select>
+          </label>
           <select id="voice" aria-label="Voice"></select>
           <a id="native" hidden target="_blank" rel="noopener">Hear a native speaker on Tatoeba ↗</a>
         </div>
@@ -190,8 +198,8 @@ const $ = id => document.getElementById(id);
 const DAY = 864e5, STEPS = [0, 1, 10, 30, 180]; // days until next review at each mastery step (4 = mastered)
 const ROUND = 10, KEY = 'arcloze.v1';
 let items = [], byId = new Map(), prog = {}, pts = 0, level = 1, mode = 'choice';
-let round = [], pos = 0, results = [], cur = null, answered = false, hinted = 0;
-let arVoices = [], audioPref = { auto: true, voice: '' };
+let missed = new Set(), round = [], pos = 0, results = [], cur = null, answered = false, hinted = 0;
+let arVoices = [], audioPref = { auto: true, voice: '', speed: 0.75 };
 const NATIVE = new Set(["617493","617501","617502","617503","617506","617510","618280","618284","618287","618294","618298","618304","618312","618314","618315","618317","618322","618325","618333","618346","618358","618363","618389","618390","618395","618407","618408","618411","618417","618421","618425","618428","618432","618433","618435","618441","618444","618446","618453","618454","618455","618459","618463","618530","618624","620123","623260","623262","624234","624235","624236","624237","624238","624857","625246","625248","628279","628290","628291","628659","628667","629656","631223","631239","632086","632241","632242","633590","633717","634579","635741","635744","635746","635847","635917","635918","642308","644607","644616","649976","650167","650171","650182","650186","652869","652901","658849","670475","671263","672273","672281","675015","676271","676276","740707","740728","740729","740731","740732","740733","740735","740737","794508","804634","804635","806587","809485","811027","811029","823697","823700","823707","823720","823721","823744","823751","823763","823861","823862","824078","824080","824081","824084","824086","824336","824338","824384","831652","831705","831857","832688","832701","832705","832715","832721","832722","832725","832726","833075","833353","833354","839971","841677","855861","874804","874808","874809","874811","1108625","1108633","1108640","1108648","1108653","1108666","1108673","1108696","1108699","1109412","1110628","1110630","1185813","1185814","1185815","1185819","1245433","1245455","1245457","1245458","1245461","1245462","1245469","1245472","1245475","1245477","1245479","1245481","1245490","1245500","1245502","1245504","1245506","1245510","1245512","1340121","1340124","1450256","1450258","1450260","1450265","1465061","1465085","1465086","1465087","1603188","1603189","2079852","2079854","2079855","2079856","2079857","2079860","2079861","2079862","2079867","2079870","2079873","2079877","2079880","2079890","2079893","2079895","2079896","2600259","2600261","2600263","2600267","2600269","2600270","2602626","2602632","2602636","2602639","2602674","2602677","2602681","2602682","2602690","2602693","2602728","2602729","2602741","2602750","2602784","2602787","2602791","2602792","2602833","2602839","2602846","2602853","2602862","2602863","2602864","2602867","2602868","2602869","2602870","2602881","2602884","2602887","2602888","2602889","2602901","2602902","2602903","2602905","2602906","2603061","2603064","2603067","2603068","2603107","2603109","2603110","2603111","2603112","2603120","2603131","2603142","2603228","2603304","2603316","2603321","2603355","2603363","2603364","2603380","2603437","2603440","2603457","2604793","2604794","2604796","2604802","2604806","2604807","2604810","2604811","2604830","2604856","2604857","2604858","2604870","2604874","2604888","2604901","2604920","2604943","2604946","2604962","2604963","2604980","2604981","2605006","2605010","2605015","2605032","2605058","2605072","2605815","2605820","2605941","2606015","2606018","2606019","2606031","2655343","2655344","2655353","2655378","5116588","5119187","5119192","11621293","11621299","11621300","11621303","11621454","11621458","11621462","11621467","11621468","11621474","11621475","11621476","11621477","11621484","11621490","11621498","11621501","11621503","11621505","11621506","11621509","11621513","11621657","11621668","11621674","11621676","11621677","11622547","11622691","11622697","11622709","11622710","11622711","11623922","11623938","11623952","11623954","11623956","11623977","11623990","11624130","11624138","11624149","11624151","11624152","11624160","11624161","11624171"]);
 
 const norm = w => (w || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -220,9 +228,9 @@ function buildRound() {
   // up to 4 reviews per round, the rest new words from the chosen level
   const rev = dueHere.concat(dueElse).slice(0, 4);
   round = rev.concat(fresh.slice(0, ROUND - rev.length));
-  if (round.length < ROUND) round = round.concat(due.slice(4, 4 + ROUND - round.length));
+  if (round.length < ROUND) round = round.concat(due.filter(it => !round.includes(it)).slice(0, ROUND - round.length));
   for (let i = round.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [round[i], round[j]] = [round[j], round[i]] }
-  pos = 0; results = [];
+  pos = 0; results = []; missed = new Set();
 }
 
 /* ---------- rendering ---------- */
@@ -248,7 +256,7 @@ function show() {
   cur = round[pos]; answered = false; hinted = 0;
   if (!cur) return finish();
   const p = prog[cur.i];
-  $('where').textContent = `Level ${cur.l} · ${p ? 'review' : 'new word'} · ${pos + 1} of ${round.length}`;
+  $('where').textContent = `Level ${cur.l} · ${missed.has(cur.i) ? 'try again' : p ? 'review' : 'new word'} · ${pos + 1} of ${round.length}`;
   const s = $('sent'); s.textContent = '';
   const blank = document.createElement('span'); blank.className = 'blank'; blank.id = 'blank'; blank.textContent = '\u00a0';
   s.append(cur.b, blank, cur.x);
@@ -270,9 +278,9 @@ function show() {
 function answer(w, btn) {
   if (answered) return; answered = true;
   const ok = norm(w) === norm(cur.a) && norm(w) !== '';
-  const firstTime = !prog[cur.i];
+  const bonus = prog[cur.i] && !missed.has(cur.i) ? 2 : 0;  // reviewing an older word, not a retry from this round
   grade(cur.i, ok);
-  if (ok) pts += (mode === 'type' ? 8 : 4) + Math.ceil(cur.l / 2) - (hinted ? 2 : 0) + (firstTime ? 0 : 2);
+  if (ok) pts += (mode === 'type' ? 8 : 4) + Math.ceil(cur.l / 2) - (hinted ? 2 : 0) + bonus;
   results.push(ok);
   const blank = $('blank'); blank.textContent = cur.a; blank.className = 'blank ' + (ok ? 'ok' : 'bad');
   if (mode === 'choice') for (const b of $('choices').children) {
@@ -282,12 +290,14 @@ function answer(w, btn) {
   const p = prog[cur.i];
   $('fb').className = 'fb ' + (ok ? 'ok' : 'bad');
   $('fb').textContent = ok ? (p.m === 4 ? 'Correct · mastered' : `Correct · back in ${STEPS[p.m]} day${STEPS[p.m] > 1 ? 's' : ''}`)
-                           : 'Not quite · it comes back this session';
-  if (!ok && !round.slice(pos + 1).includes(cur)) round.push(cur);
+                           : (missed.has(cur.i) ? 'Not quite · it comes back next time' : 'Not quite · it comes back at the end of this round');
+  // a missed word comes back once at the end of the round (only once, so a round always ends)
+  if (!ok && !missed.has(cur.i)) round.push(cur);
+  if (!ok) missed.add(cur.i);
   const canSpeak = HAS_TTS;
   $('say').hidden = $('slow').hidden = !canSpeak;
   if (NATIVE.has(cur.i)) { $('native').href = 'https://tatoeba.org/en/sentences/show/' + encodeURIComponent(cur.i); $('native').hidden = false }
-  if (canSpeak && $('autoplay').checked) speak(1);
+  if (canSpeak && $('autoplay').checked) speak(speed());
   $('hint').hidden = true; $('next').hidden = false; $('next').focus({ preventScroll: true });
   stats(); drawLevels(); dots(); saveLocal();
 }
@@ -337,16 +347,23 @@ $('hint').onclick = () => {
 const HAS_TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 const HELP = 'To hear sentences, your device needs an Arabic voice. Android: Settings › search “Text-to-speech” › Preferred engine: Speech Services by Google › ⚙ › Install voice data › Arabic. iPhone: Settings › Accessibility › Spoken Content › Voices › Arabic. Windows: Settings › Time & language › Speech › Add voices › Arabic. Mac: System Settings › Accessibility › Spoken Content › System voice › Manage voices › Arabic. Then reload this page.';
 function audioHelp(msg) { $('voiceNote').textContent = (msg ? msg + ' ' : '') + HELP; $('voiceNote').hidden = false }
+// Browsers don't say which voices are male, so recognise common male Arabic voice names
+const MALE = /\b(maged|naayf|hamed|shakir|bassel|taim|hamdan|fahed|ali|moaz|abdullah|laith|rami|saleh|omar|jamal|kareem|tarik|hedi|ismael|amr|youssef|zakaria|mohammed|ahmed|male)\b/i;
+const FEMALE = /\b(laila|layla|hoda|salma|zariyah|amany|amina|fatima|iman|mouna|noura|rana|reem|sana|aysha|hala|yasmin|zeina|mona|sara|female)\b/i;
+const isMale = v => MALE.test(v.name) && !/female/i.test(v.name);
+function currentVoice() {
+  return arVoices.find(x => x.voiceURI === $('voice').value) || arVoices.find(isMale) || arVoices[0] || null;
+}
 function speak(rate) {
   if (!cur || !HAS_TTS) return;
-  const text = cur.b + cur.a + cur.x, pick = $('voice').value;
-  const v = arVoices.find(x => x.voiceURI === pick) || arVoices[0];
+  const text = cur.b + cur.a + cur.x, v = currentVoice();
   try {
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     // with no Arabic voice listed (common on Android), ask for Arabic by language: the phone's engine often still has it
     if (v) u.voice = v;
     u.lang = v ? v.lang : 'ar-SA'; u.rate = rate;
+    u.pitch = v && isMale(v) ? 1 : 0.7;  // no known male voice: lower the pitch so it sounds deeper
     let started = false;
     u.onstart = () => { started = true; $('voiceNote').hidden = true };
     u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') audioHelp('The sentence couldn’t be played.') };
@@ -355,29 +372,38 @@ function speak(rate) {
     speechSynthesis.speak(u);
   } catch (e) { audioHelp('The sentence couldn’t be played.') }
 }
+const speed = () => +$('speed').value || 0.75;
 function fillVoices() {
   try { arVoices = speechSynthesis.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang)) } catch (e) { arVoices = [] }
+  // male voices first
+  arVoices.sort((a, b) => isMale(b) - isMale(a));
   const sel = $('voice'), want = audioPref.voice;
   sel.textContent = '';
-  for (const v of arVoices) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`; sel.append(o) }
-  if (arVoices.some(v => v.voiceURI === want)) sel.value = want;
+  for (const v of arVoices) {
+    const o = document.createElement('option'); o.value = v.voiceURI;
+    o.textContent = `${v.name} (${v.lang})${isMale(v) ? ' · male' : FEMALE.test(v.name) ? ' · female' : ''}`; sel.append(o);
+  }
+  sel.value = arVoices.some(v => v.voiceURI === want) ? want : (currentVoice()?.voiceURI || '');
   sel.hidden = arVoices.length < 2;
   if (!HAS_TTS) audioHelp('This browser can’t read text aloud.');
   if (cur && answered) $('say').hidden = $('slow').hidden = !HAS_TTS;
 }
-$('say').onclick = () => speak(1);
-$('slow').onclick = () => speak(0.7);
+$('say').onclick = () => speak(speed());
+$('slow').onclick = () => speak(Math.max(0.5, speed() - 0.25));
+$('speed').onchange = e => { audioPref.speed = +e.target.value; saveLocal(); if (answered) speak(speed()) };
 $('autoplay').onchange = e => { audioPref.auto = e.target.checked; saveLocal() };
 $('voice').onchange = e => { audioPref.voice = e.target.value; saveLocal() };
 try { speechSynthesis.addEventListener('voiceschanged', fillVoices) } catch (e) {}
+// some browsers fill the voice list late and never fire voiceschanged
+setTimeout(fillVoices, 700); setTimeout(fillVoices, 2500);
 $('mChoice').onclick = () => setMode('choice');
 $('mType').onclick = () => setMode('type');
 $('level').onchange = e => setLevel(e.target.value);
 $('levels').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b) setLevel(b.dataset.l) });
 document.addEventListener('keydown', e => {
-  if ($('play').hidden) { if (e.key === 'Enter' && !$('done').hidden && document.activeElement?.id !== 'again') start(); return }
+  if ($('play').hidden) { if (e.key === 'Enter' && !$('done').hidden && document.activeElement?.tagName !== 'BUTTON') start(); return }
   if (answered && e.key === 'Enter' && document.activeElement?.id !== 'next') { e.preventDefault(); $('next').click(); return }
-  if (answered && /^[lL]$/.test(e.key) && !e.ctrlKey && !e.metaKey) { speak(1); return }
+  if (answered && /^[lL]$/.test(e.key) && !e.ctrlKey && !e.metaKey) { speak(speed()); return }
   if (!answered && mode === 'choice' && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
     const b = $('choices').children[+e.key - 1]; if (b && !b.disabled) b.click();
   }
@@ -389,7 +415,7 @@ function snap() {}
 /* ---------- load data ---------- */
 async function load(hot) {
   loadLocal();
-  $('autoplay').checked = audioPref.auto; fillVoices();
+  $('autoplay').checked = audioPref.auto; $('speed').value = String(audioPref.speed); if (!$('speed').value) $('speed').value = '0.75'; fillVoices();
   $('level').innerHTML = Array.from({ length: 10 }, (_, k) => `<option value="${k + 1}">Level ${k + 1}${k === 0 ? ' · most common words' : k === 9 ? ' · rarest words' : ''}</option>`).join('');
   $('level').value = level; setMode(mode);
   try {
@@ -429,6 +455,7 @@ $('restore').onchange = async e => {
     // keep whichever copy of each word was reviewed most recently
     for (const [k, v] of Object.entries(d.prog)) if (!prog[k] || (v.t || 0) > (prog[k].t || 0)) prog[k] = v;
     pts = Math.max(pts, d.pts || 0);
+    if (d.audio) { audioPref = { ...audioPref, ...d.audio }; $('autoplay').checked = audioPref.auto; $('speed').value = String(audioPref.speed || 0.75); fillVoices() }
     saveLocal(); stats(); drawLevels();
     $('backupMsg').textContent = `Restored. You now have ${Object.keys(prog).length} word${Object.keys(prog).length === 1 ? '' : 's'} in progress.`;
   } catch (err) { $('backupMsg').textContent = 'That file is not an Akmil backup.' }
