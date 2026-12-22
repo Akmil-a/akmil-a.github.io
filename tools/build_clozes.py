@@ -37,7 +37,19 @@ def load_pairs(files):
             pairs.append((r[0], ara[r[0]], eng[r[1]]))
     return pairs
 
+# Tatoeba's Arabic sentences use the made-up name Ziri (زيري) a lot; Akmil uses أحمد / Ahmed instead.
+# Ziri's typos (زيير, زيرر) too; not ثيزيري (a different name) or the Zirid dynasty.
+NAME_AR = re.compile(r'(?<![\u0621-\u064A])(ل|ب|يا ?)?(?:زيري|زيير|زيرر)(?![\u0621-\u064A])')
+NAME_EN = re.compile(r"\bZiri\b")
+
+def rename_ar(s):
+    return NAME_AR.sub(lambda m: ('يا ' if (m.group(1) or '').startswith('يا') else (m.group(1) or '')) + 'أحمد', s)
+
+def rename_en(s):
+    return NAME_EN.sub('Ahmed', s)
+
 def build(pairs):
+    pairs = [(sid, rename_ar(ar), rename_en(en)) for sid, ar, en in pairs]
     freq = Counter(normalize(w) for _, ar, _ in pairs for w in ARABIC_WORD.findall(ar))
     spellings = Counter(DIACRITICS.sub('', w) for _, ar, _ in pairs for w in ARABIC_WORD.findall(ar))
     display = {}  # normalized form -> most common real spelling

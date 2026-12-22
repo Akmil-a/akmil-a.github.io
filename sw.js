@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const FILES = [
   './',
   'index.html',

@@ -11,6 +11,8 @@ brings words back after 1, 10, 30 and 180 days.
 - Answers are accepted without harakat and with أ/إ/آ → ا, ى → ي, ة → ه treated alike
 - A natural male voice (Piper “Kareem”) reads every sentence, at an adjustable speed;
   the device's own Arabic voice is the backup
+- Tatoeba's frequent made-up name Ziri (زيري) is replaced by Ahmed (أحمد) in the Arabic,
+  the English and the audio (`rename_ar` / `rename_en` in `tools/build_clozes.py`)
 - Installable on phones and computers, and works offline
 - Progress is stored on the device; Back up / Restore moves it between devices
 
