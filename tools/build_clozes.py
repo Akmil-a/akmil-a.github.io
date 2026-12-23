@@ -48,8 +48,14 @@ def rename_ar(s):
 def rename_en(s):
     return NAME_EN.sub('Ahmed', s)
 
+# Leave out swearing and crude language: hand-picked ids, plus any new sentence whose
+# English uses these words ("hell" and "bloody" are only in the id list, as they are often literal)
+REMOVED = set(l.split()[0] for l in open(__file__.rsplit('/', 1)[0] + '/removed_sentences.txt' if '/' in __file__ else 'removed_sentences.txt', encoding='utf-8') if l.strip() and not l.startswith('#'))
+SWEARING = re.compile(r"\b(fuck\w*|shit\w*|bitch\w*|bastard\w*|asshole\w*|cunt\w*|pussy|whore\w*|slut\w*|piss\w*|crap\w*|damn\w*|goddamn\w*|motherf\w*|douche\w*|boobs?)\b", re.I)
+
 def build(pairs):
-    pairs = [(sid, rename_ar(ar), rename_en(en)) for sid, ar, en in pairs]
+    pairs = [(sid, rename_ar(ar), rename_en(en)) for sid, ar, en in pairs
+             if sid not in REMOVED and not SWEARING.search(en)]
     freq = Counter(normalize(w) for _, ar, _ in pairs for w in ARABIC_WORD.findall(ar))
     spellings = Counter(DIACRITICS.sub('', w) for _, ar, _ in pairs for w in ARABIC_WORD.findall(ar))
     display = {}  # normalized form -> most common real spelling
