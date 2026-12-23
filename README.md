@@ -6,7 +6,7 @@ Learn Arabic vocabulary in context. Each card shows a real Arabic sentence with 
 missing and its English translation; you pick or type the missing word. Spaced repetition
 brings words back after 1, 10, 30 and 180 days.
 
-- 40,527 sentences in 10 levels (level 1 = most common words)
+- 39,583 sentences in 10 levels (level 1 = most common words)
 - Multiple choice or typing, with an on-screen Arabic keyboard
 - Answers are accepted without harakat and with أ/إ/آ → ا, ى → ي, ة → ه treated alike
 - A natural male voice (Piper “Kareem”) reads every sentence, at an adjustable speed;
